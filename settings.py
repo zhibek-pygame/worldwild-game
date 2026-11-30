@@ -4,6 +4,13 @@ GAME_TITLE = "Wild World Safari Rescue"
 
 SCREEN_WIDTH = 1280 #размер окна
 SCREEN_HEIGHT = 720
+WIDTH = SCREEN_WIDTH
+HEIGHT = SCREEN_HEIGHT
+WORLD_WIDTH = 3000
+
+GRAVITY = 0.8
+JUMP_POWER = -16
+GROUND_Y = 580
 
 FPS = 60 #количество кадров в секунду
 
@@ -28,4 +35,5 @@ WINDOW_FLAGS = pygame.RESIZABLE
 STARTING_COINS = 0 #начальные характеристики игрока
 STARTING_XP = 0
 PLAYER_MAX_HEALTH = 100
+
 

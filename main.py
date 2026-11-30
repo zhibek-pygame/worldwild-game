@@ -1,65 +1,107 @@
 import pygame
 import sys
 
-import settings
+from settings import *
+from player import Player
+from world import World
+from animals import Animal
+from camera import Camera
+from missions import Missions
+from ui import UI
 
 pygame.init()
 
-screen = pygame.display.set_mode(
-    (settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT),
-    settings.WINDOW_FLAGS #создаем игровое окно
-)
-
-pygame.display.set_caption(settings.GAME_TITLE)
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("WILD WORLD")
 
 clock = pygame.time.Clock()
 
-title_font = pygame.font.SysFont("Arial", 48, bold=True)
-info_font = pygame.font.SysFont("Arial", 24)
+# 1. Выносим создание шрифтов и поверхностей ДО игрового цикла (для высокого FPS)
+font_message = pygame.font.SysFont("Arial", 28, bold=True)
+font_banner = pygame.font.SysFont("Arial", 55, bold=True)
 
-BACKGROUND_COLOR = (112, 158, 75)
-TEXT_COLOR = (255, 255, 255)
+overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+overlay.fill((0, 0, 0, 170))
 
-def draw_game():
-    screen.fill(BACKGROUND_COLOR)
-    title = title_font.render(
-        settings.GAME_TITLE,
-        True,
-        TEXT_COLOR
-    )
+world = World()
+player = Player()
+camera = Camera()
+missions = Missions()
+ui = UI()
 
-    screen.blit(
-        title,
-        (settings.SCREEN_WIDTH // 2 - title.get_width() // 2, 100)
-    )
+animals = [
+    Animal("Lion", "assets/lion.png", 650, 430, (150, 140)),
+    Animal("Zebra", "assets/zebra.png", 1250, 440, (140, 130)),
+    Animal("Giraffe", "assets/giraffe.png", 2100, 350, (130, 220))
+]
 
-    info = info_font.render(
-        "Welcome to the African Savanna!",
-        True,
-        TEXT_COLOR
-    )
+running = True
+paused = False
+message = ""
+message_timer = 0  # Таймер показа сообщения (в кадрах)
 
-    screen.blit(
-        info,
-        (settings.SCREEN_WIDTH // 2 - info.get_width() // 2, 180)
-    )
+while running:
+    clock.tick(FPS)
 
-    running = True
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
 
-    while running:
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                paused = not paused
 
-        for event in pygame.event.get():
-            print(event)
-            if event.type == pygame.QUIT:
-                running = False
+            if event.key == pygame.K_e and not paused and not missions.completed:
+                nearby = [
+                    animal for animal in animals
+                    if animal.can_discover(player)
+                ]
+                if nearby:
+                    animal = nearby[0]
+                    missions.discover(animal)
+                    message = animal.name + " discovered!"
+                    message_timer = FPS * 2  # Показывать сообщение 2 секунды
 
-        draw_game()
+    # Логика обновления (только если нет паузы и миссия не завершена)
+    if not paused and not missions.completed:
+        keys = pygame.key.get_pressed()
+        player.update(keys)
 
-        pygame.display.flip()
+        for animal in animals:
+            animal.update()
 
-        clock.tick(settings.FPS)
+        camera.update(player)
 
+    # 2. Очистка экрана перед отрисовкой нового кадра
+    screen.fill((0, 0, 0))
+
+    world.draw(screen, camera.x)
+
+    for animal in animals:
+        animal.draw(screen, camera.x)
+
+    player.draw(screen, camera.x)
+    ui.draw(screen, missions)
+
+    # Отрисовка уведомления с учётом таймера
+    if message_timer > 0:
+        text = font_message.render(message, True, WHITE)
+        screen.blit(text, (WIDTH - 350, 35))
+        if not paused:
+            message_timer -= 1
+
+    # Экран паузы
+    if paused:
+        screen.blit(overlay, (0, 0))
+        text = font_banner.render("PAUSED", True, WHITE)
+        screen.blit(text, text.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
+
+    # Экран победы
+    if missions.completed:
+        text = font_banner.render("MISSION COMPLETED!", True, YELLOW)
+        screen.blit(text, text.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
+
+    pygame.display.flip()
 
 pygame.quit()
-sys.exit
-
+sys.exit()
