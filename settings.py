@@ -2,15 +2,15 @@ import pygame
 
 GAME_TITLE = "Wild World Safari Rescue"
 
-SCREEN_WIDTH = 1280 #размер окна
-SCREEN_HEIGHT = 720
+SCREEN_WIDTH = 1200 #размер окна
+SCREEN_HEIGHT = 700
 WIDTH = SCREEN_WIDTH
 HEIGHT = SCREEN_HEIGHT
 WORLD_WIDTH = 3000
 
 GRAVITY = 0.8
 JUMP_POWER = -16
-GROUND_Y = 580
+GROUND_Y = 570
 
 FPS = 60 #количество кадров в секунду
 

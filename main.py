@@ -8,7 +8,9 @@ from animals import Animal
 from camera import Camera
 from missions import Missions
 from ui import UI
+from assets import load_animals
 
+ 
 pygame.init()
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -29,10 +31,12 @@ camera = Camera()
 missions = Missions()
 ui = UI()
 
+animal_images = load_animals()
+
 animals = [
-    Animal("Lion", "assets/lion.png", 650, 430, (150, 140)),
-    Animal("Zebra", "assets/zebra.png", 1250, 440, (140, 130)),
-    Animal("Giraffe", "assets/giraffe.png", 2100, 350, (130, 220))
+    Animal("Lion", animal_images["lion"], 650, 455),
+    Animal("Zebra", animal_images["zebra"], 1200, 460),
+    Animal("Giraffe", animal_images["giraffe"], 2000, 390)
 ]
 
 running = True
