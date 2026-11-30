@@ -2,18 +2,13 @@ import pygame
 import math
 
 class Animal:
-    def __init__(self, name, image_path, x, y, size):
+    def __init__(self, name, image, x, y):
         self.name = name
-        self.image = pygame.image.load(
-            image_path
-        ).convert_alpha()
+        self.image = image
 
-        self.image = pygame.transform.scale(
-            self.image, size
+        self.rect = self.image.get_rect(
+            topleft=(x, y)
         )
-
-        self.rect = self.image.get_rect()
-        self.rect.topleft = (x, y)
 
         self.discovered = False
         self.start_x = x

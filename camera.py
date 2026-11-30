@@ -1,10 +1,19 @@
-import pygame
 from settings import *
 
-class Camera: #создаем класс камеры, который отвечает за сдвиг экрана
-    def __init__(self): #настройка камеры при запуске
-        self.x = 0 #запоминаем начальный сдвиг камеры по горизонтали
+class Camera:
+    def __init__(self):
+        self.x = 0.0
+        self.smoothness = 0.1
 
-    def update(self, target): #функция слежки за игроком (target - объект, за которым следует камера)
-        self.x = target.rect.centerx - WIDTH // 2 #считаем сдвиг, чтобы игрок был по центру экрана
-        self.x = max(0, min(self.x, WORLD_WIDTH - WIDTH)) #не даем камере выходить за левый и правый край карты
+    def update(self, player):
+        target_x = player.rect.centerx - WIDTH // 2
+
+        self.x += (target_x - self.x) * self.smoothness
+
+        self.x = max(
+            0,
+            min(self.x, WORLD_WIDTH - WIDTH)
+        )
+
+    def apply(self, rect):
+        return rect.move(-int(self.x), 0)
