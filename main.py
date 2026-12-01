@@ -45,7 +45,7 @@ message = ""
 message_timer = 0  # Таймер показа сообщения (в кадрах)
 
 while running:
-    clock.tick(FPS)
+    dt = clock.tick(FPS)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -69,7 +69,8 @@ while running:
     # Логика обновления (только если нет паузы и миссия не завершена)
     if not paused and not missions.completed:
         keys = pygame.key.get_pressed()
-        player.update(keys)
+        player.update(keys, dt)
+
 
         for animal in animals:
             animal.update()
