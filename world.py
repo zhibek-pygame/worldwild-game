@@ -4,10 +4,15 @@ from assets import load_image, load_background
 
 class World:
     def __init__(self):
-        self.background = load_background(
-            "backgrounds/savanna.png",
-            (WORLD_WIDTH, HEIGHT)
-        )
+        #делим мир на 3 бесшовные секции по 1000px, чтобы картинка не мылилась
+        section_width = WORLD_WIDTH // 3
+        bg_part = load_background("backgrounds/savanna.png", (section_width, HEIGHT))
+        bg_flipped = pygame.transform.flip(bg_part, True, False)
+
+        self.background = pygame.Surface((WORLD_WIDTH, HEIGHT))
+        self.background.blit(bg_part, (0, 0))
+        self.background.blit(bg_flipped, (section_width, 0))
+        self.background.blit(bg_part, (section_width * 2, 0))
 
         self.objects = []
 
@@ -50,7 +55,6 @@ class World:
     def add_object(self, path, positions):
         for x, y, width, height in positions:
             image = load_image(path, (width, height))
-
             self.objects.append({
                 "image": image,
                 "x": x,
@@ -58,13 +62,6 @@ class World:
             })
 
     def draw(self, screen, camera_x):
-        screen.blit(
-            self.background,
-            (-camera_x, 0)
-        )
-
+        screen.blit(self.background, (-camera_x, 0))
         for obj in self.objects:
-            screen.blit(
-                obj["image"],
-                (obj["x"] - camera_x, obj["y"])
-            )
+            screen.blit(obj["image"], (obj["x"] - camera_x, obj["y"]))
