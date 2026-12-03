@@ -1,26 +1,21 @@
 import pygame
 import os
 
-ASSET_PATH = "assets"
+# Автоматически находим папку, в которой лежит сам файл assets.py
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSET_PATH = os.path.join(BASE_DIR, "assets")
 
 def load_image(path, size=None):
-    full_path = os.path.join(ASSET_PATH, path)
-
+    full_path = os.path.join(ASSET_PATH, *path.split("/"))
     image = pygame.image.load(full_path).convert_alpha()
-
     if size:
         image = pygame.transform.scale(image, size)
-
     return image
 
-
 def load_background(path, size):
-    full_path = os.path.join(ASSET_PATH, path)
-
+    full_path = os.path.join(ASSET_PATH, *path.split("/"))
     image = pygame.image.load(full_path).convert()
-
     return pygame.transform.scale(image, size)
-
 
 def load_player_sprites():
     return {
@@ -29,7 +24,6 @@ def load_player_sprites():
         "walk2": load_image("player/walk2.png", (75, 110)),
         "jump": load_image("player/jump.png", (75, 110))
     }
-
 
 def load_animals():
     return {
